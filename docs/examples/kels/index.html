@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nelô kēļ before and after | Scrumptious UI</title>
+<style>
+* { box-sizing: border-box }
+body { margin: 0; padding: 1.5rem clamp(1rem, 3vw, 4rem); font: 1rem/1.5 system-ui,sans-serif; color: #281d24; background: #faf7f8 }
+header, main { max-width: 118rem; margin: auto }
+header, nav { display: flex; align-items: center; gap: .75rem; flex-wrap: wrap }
+header { justify-content: space-between }
+h1 { color: #482139; font-size: clamp(1.5rem, 3vw, 2.25rem); margin: 0; letter-spacing: -.03em }
+p { max-width: 72ch; margin: 1rem 0 }
+button, select { border: 1px solid #776671; border-radius: .35rem; padding: .5rem .8rem; font: inherit; color: inherit; background: white; min-height: 2.75rem; cursor: pointer; max-width: 100% }
+button[aria-pressed="true"] { background: #482139; color: white }
+:focus-visible { outline: 3px solid #006259; outline-offset: 3px }
+section { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.5rem; margin: 1rem auto }
+.phone { max-width: 51rem }
+a { color: #006259; text-underline-offset: .2em }
+figure { margin: 0 }
+figcaption { font-size: 1.25rem; font-weight: 650; margin-bottom: .5rem }
+img { background: white; width: 100%; height: auto; display: block; border: 1px solid #d3c6cf }
+figure a { display: block }
+@media(max-width: 48rem) { section { grid-template-columns: 1fr } .phone { max-width: 390px } }
+</style>
+</head>
+<body>
+<header>
+<h1>Nelô kēļ before and after</h1>
+<nav aria-label="Screenshot controls">
+<label>View <select id="page"><option value="home">Home</option><option value="learn">Learn</option><option value="dictionary">Dictionary</option><option value="grammarhub">Grammar</option><option value="readerhub">Reader</option><option value="standards">Standards and dialects</option><option value="worldhub">World</option><option value="collegehub">College</option><option value="namegen">Civil name generator</option><option value="anthem">National anthem</option><option value="settlements">Settlements</option><option value="toponyms">City name generator</option><option value="numbers">Number converter</option></select></label>
+<button id="phone" aria-pressed="true">Phone</button>
+<button id="desktop" aria-pressed="false">Desktop</button>
+</nav>
+</header>
+<main>
+<p id="note" role="status"></p>
+<section class="phone" aria-label="Screen comparison">
+<figure><figcaption>Before</figcaption><a href="before/home-390.png"><img src="before/home-390.png" alt="Original phone home page"></a></figure>
+<figure><figcaption>After</figcaption><a href="after/home-390.png"><img src="after/home-390.png" alt="Revised phone home page"></a></figure>
+</section>
+<p>Open either screenshot at full size or <a href="measurements.csv" download>download the measurements (CSV)</a>.</p>
+</main>
+<script>
+const notes = {
+  "home": "On a phone, the search field moved from the dictionary page to the top of the home page. Both pages now offer a lookup.",
+  "learn": "The course and phrasebook sit together under First steps. The English index is in Word lists.",
+  "dictionary": "Both searches use kōtmā, meaning homeland. The revised page keeps the search in the address bar and offers a Clear button.",
+  "grammarhub": "Readers can browse by topic, including consonant changes, compounds and commands. Each module still has its own address.",
+  "readerhub": "Readers can browse everyday conversations, music and stories, or examples of language in use.",
+  "standards": "Topic links take readers directly to the regional standard or vocabulary list they need.",
+  "worldhub": "Names, places, music and government have separate sections. Each has a direct link.",
+  "collegehub": "The contribution rules, writing guides and instructions for working with agents are grouped by task.",
+  "namegen": "Region and register labels stay visible after a selection. The results show both the full and short names.",
+  "anthem": "The page keeps the score, recording and lyrics together. Readers can bookmark a section from the contents menu.",
+  "settlements": "The original phone view hid six columns. The new table scrolls within the page so readers can reach all nine.",
+  "toponyms": "The two choices now describe the tasks in everyday language. Readers can name a real city or invent a place.",
+  "numbers": "The field explains the difference between 144 and 0z100. Both inputs mean a gross."
+};
+const page = document.querySelector("select");
+const phone = document.querySelector("#phone");
+const desktop = document.querySelector("#desktop");
+function show(width) {
+  const mobile = width === 390;
+  const view = page.value;
+  const label = page.selectedOptions[0].textContent;
+  phone.setAttribute("aria-pressed", String(mobile));
+  desktop.setAttribute("aria-pressed", String(!mobile));
+  document.querySelector("section").classList.toggle("phone", mobile);
+  document.querySelector("#note").textContent = notes[view];
+  document.querySelectorAll("figure img").forEach((image,i) => {
+    const version = i ? "after" : "before";
+    const path = version + "/" + view + "-" + width + ".png";
+    image.parentNode.href = path;
+    image.src = path;
+    image.alt = label + " " + version + " the revision at " + width + " pixels wide";
+  });
+}
+page.onchange = () => show(phone.getAttribute("aria-pressed") === "true" ? 390 : 1360);
+desktop.onclick = () => show(1360);
+phone.onclick = () => show(390);
+show(390);
+</script>
+</body>
+</html>
